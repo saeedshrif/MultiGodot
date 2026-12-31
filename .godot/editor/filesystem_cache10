@@ -1,3 +1,13 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1798731827
+::res://::1798734110
 icon.svg::CompressedTexture2D::1790880795757653::1798731823::1798731827::1::::<><><>0<>0<>1d558fff71561543e2cf7e0d300c3350<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+::res://Photos/::1798734118
+Gemini_Generated_Image_0b939d26a052cbc3.webp::CompressedTexture2D::206879766554984408::1798734118::1798734119::1::::<><><>0<>0<>5dab6ec06caba2ec7bc8e79ef843938b<>res://.godot/imported/Gemini_Generated_Image_0b939d26a052cbc3.webp-8c6b726d575521d13c554fdc4318cad9.ctex::
+host_button_under_100kb.webp::CompressedTexture2D::2036940014952089446::1798734118::1798734119::1::::<><><>0<>0<>36a5e8848de8a457bb27ca022e64d443<>res://.godot/imported/host_button_under_100kb.webp-d4f767473569b8e965b5ab2bb1867af7.ctex::
+::res://Sence/::1798732815
+main.tscn::PackedScene::3919060216499017077::1798732300::0::1::::<><><>0<>0<><>::uid://b16kmwkusdlmn::::res://Sence/Entities/Player/player.tscn
+::res://Sence/Entities/::1798732805
+::res://Sence/Entities/Player/::1798732261
+player.tscn::PackedScene::4275956100006960393::1798732261::0::1::::<><><>0<>0<><>::
+::res://Sence/UI/::1798732816
+main_menu.tscn::PackedScene::8737890658539437924::1798732816::0::1::::<><><>0<>0<><>::

@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dwqx1uulpj1gy"]
+
+[ext_resource type="Texture2D" uid="uid://4ayds0eoergw" path="res://Photos/host_button_under_100kb.webp" id="1_3h7gc"]
+
+[node name="MainMenu" type="Control" unique_id=42834437]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1845965457]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HostButten" type="TextureButton" parent="HBoxContainer" unique_id=1140184548]
+layout_mode = 2
+texture_normal = ExtResource("1_3h7gc")
+
+[node name="PlayButten" type="TextureButton" parent="HBoxContainer" unique_id=1065670250]
+layout_mode = 2
