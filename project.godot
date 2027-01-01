@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.7", "Mobile")
 [autoload]
 
 LobbyConfig="*res://Scripts/Lobby/lobby_config.gd"
+NetworkManager="*res://Scripts/Network/network_manager.gd"
 
 [display]
 
