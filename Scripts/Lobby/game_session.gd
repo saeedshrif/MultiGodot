@@ -57,9 +57,9 @@ func _spawn_roster() -> void:
 		var character := str(entry.get("character", "Gladiator"))
 		var player := PLAYER_SCENE.instantiate()
 		player.name = "Peer_%d" % player_peer_id
-		_players_root.add_child(player)
 		player.global_position = SPAWN_POINTS[index % SPAWN_POINTS.size()]
 		player.setup(player_peer_id, character, player_peer_id == local_peer_id)
+		_players_root.add_child(player)
 		_players_by_peer[player_peer_id] = player
 
 func _broadcast_world_state() -> void:
