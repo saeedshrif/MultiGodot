@@ -16,6 +16,7 @@ var _lobby_title_label: Label
 var _character_option: OptionButton
 var _slot_name_labels: Array[Label] = []
 var _slot_status_labels: Array[Label] = []
+var _slot_portraits: Array[TextureRect] = []
 
 
 func _ready() -> void:
@@ -159,6 +160,7 @@ func _create_player_slot(player_index: int) -> PanelContainer:
 		if not portrait_path.is_empty() and ResourceLoader.exists(portrait_path):
 			portrait.texture = load(portrait_path)
 	content.add_child(portrait)
+	_slot_portraits.append(portrait)
 
 	var player_name := Label.new()
 	player_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -216,15 +218,22 @@ func _refresh_slots() -> void:
 	for slot_index in range(MAX_PLAYERS):
 		if slot_index == 0:
 			_slot_name_labels[slot_index].text = "YOU  •  HOST" if NetworkManager.is_host else "HOST"
-			_slot_status_labels[slot_index].text = str(NetworkManager.selected_characters_by_peer.get(1, "Owner  •  Ready"))
+			var host_character := str(NetworkManager.selected_characters_by_peer.get(1, ""))
+			_slot_status_labels[slot_index].text = host_character if not host_character.is_empty() else "Owner  •  Ready"
+			var host_portrait_path := str(CHARACTER_PORTRAITS.get(host_character, ""))
+			_slot_portraits[slot_index].texture = load(host_portrait_path) if not host_portrait_path.is_empty() and ResourceLoader.exists(host_portrait_path) else null
 		elif slot_index - 1 < peer_ids.size():
 			var peer_id: int = peer_ids[slot_index - 1]
 			var is_local_player := not NetworkManager.is_host and slot_index == local_slot
 			_slot_name_labels[slot_index].text = "YOU  •  PLAYER %d" % (slot_index + 1) if is_local_player else "PLAYER %d" % (slot_index + 1)
-			_slot_status_labels[slot_index].text = str(NetworkManager.selected_characters_by_peer.get(peer_id, "Choosing character..."))
+			var player_character := str(NetworkManager.selected_characters_by_peer.get(peer_id, ""))
+			_slot_status_labels[slot_index].text = player_character if not player_character.is_empty() else "Choosing character..."
+			var player_portrait_path := str(CHARACTER_PORTRAITS.get(player_character, ""))
+			_slot_portraits[slot_index].texture = load(player_portrait_path) if not player_portrait_path.is_empty() and ResourceLoader.exists(player_portrait_path) else null
 		else:
 			_slot_name_labels[slot_index].text = "PLAYER %d" % (slot_index + 1)
 			_slot_status_labels[slot_index].text = "Waiting for player..."
+			_slot_portraits[slot_index].texture = null
 	_start_button.visible = NetworkManager.is_host
 	_start_button.disabled = not NetworkManager.is_host
 
