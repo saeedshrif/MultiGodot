@@ -12,6 +12,7 @@ const CHARACTER_PORTRAITS := {
 var _status_label: Label
 var _start_button: Button
 var _count_label: Label
+var _lobby_title_label: Label
 var _slot_name_labels: Array[Label] = []
 var _slot_status_labels: Array[Label] = []
 
@@ -19,6 +20,7 @@ var _slot_status_labels: Array[Label] = []
 func _ready() -> void:
 	_build_interface()
 	NetworkManager.player_list_changed.connect(_refresh_slots)
+	NetworkManager.lobby_info_received.connect(_on_lobby_info_received)
 	_refresh_slots()
 
 
@@ -56,11 +58,11 @@ func _build_interface() -> void:
 	title.add_theme_color_override("font_color", Color("#eaf4ff"))
 	heading.add_child(title)
 
-	var lobby_title := Label.new()
-	lobby_title.text = LobbyConfig.lobby_name if not LobbyConfig.lobby_name.is_empty() else "Unnamed Lobby"
-	lobby_title.add_theme_font_size_override("font_size", 17)
-	lobby_title.add_theme_color_override("font_color", Color("#55d8ee"))
-	heading.add_child(lobby_title)
+	_lobby_title_label = Label.new()
+	_lobby_title_label.text = LobbyConfig.lobby_name if not LobbyConfig.lobby_name.is_empty() else "Unnamed Lobby"
+	_lobby_title_label.add_theme_font_size_override("font_size", 17)
+	_lobby_title_label.add_theme_color_override("font_color", Color("#55d8ee"))
+	heading.add_child(_lobby_title_label)
 
 	_count_label = Label.new()
 	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -158,6 +160,11 @@ func _create_player_slot(player_index: int) -> PanelContainer:
 	content.add_child(player_status)
 	_slot_status_labels.append(player_status)
 	return card
+
+
+func _on_lobby_info_received() -> void:
+	if _lobby_title_label != null:
+		_lobby_title_label.text = LobbyConfig.lobby_name if not LobbyConfig.lobby_name.is_empty() else "Unnamed Lobby"
 
 
 func _refresh_slots() -> void:
