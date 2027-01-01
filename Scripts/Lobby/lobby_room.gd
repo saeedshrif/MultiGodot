@@ -21,6 +21,7 @@ func _ready() -> void:
 	_build_interface()
 	NetworkManager.player_list_changed.connect(_refresh_slots)
 	NetworkManager.lobby_info_received.connect(_on_lobby_info_received)
+	NetworkManager.lobby_roster_changed.connect(_refresh_slots)
 	_refresh_slots()
 
 
@@ -172,20 +173,22 @@ func _refresh_slots() -> void:
 		return
 	var peer_ids := NetworkManager.get_connected_peer_ids()
 	var player_count := NetworkManager.get_player_count()
+	var local_slot := NetworkManager.get_local_lobby_slot()
 	_count_label.text = "%d / %d PLAYERS" % [player_count, MAX_PLAYERS]
 	for slot_index in range(MAX_PLAYERS):
 		if slot_index == 0:
 			_slot_name_labels[slot_index].text = "YOU  •  HOST" if NetworkManager.is_host else "HOST"
-			_slot_status_labels[slot_index].text = "Ready"
+			_slot_status_labels[slot_index].text = "Owner  •  Ready"
 		elif slot_index - 1 < peer_ids.size():
-			_slot_name_labels[slot_index].text = "PLAYER %d" % (slot_index + 1)
-			_slot_status_labels[slot_index].text = "Connected  •  ID %d" % peer_ids[slot_index - 1]
+			var peer_id: int = peer_ids[slot_index - 1]
+			var is_local_player := not NetworkManager.is_host and slot_index == local_slot
+			_slot_name_labels[slot_index].text = "YOU  •  PLAYER %d" % (slot_index + 1) if is_local_player else "PLAYER %d" % (slot_index + 1)
+			_slot_status_labels[slot_index].text = "Connected" if is_local_player else "Connected  •  ID %d" % peer_id
 		else:
 			_slot_name_labels[slot_index].text = "PLAYER %d" % (slot_index + 1)
 			_slot_status_labels[slot_index].text = "Waiting for player..."
 	_start_button.visible = NetworkManager.is_host
 	_start_button.disabled = not NetworkManager.is_host
-
 
 func _make_style(fill_color: Color, border_color: Color, corner_radius: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
