@@ -41,7 +41,7 @@ func _on_create_lobby_pressed() -> void:
 
 	LobbyConfig.lobby_name = lobby_name
 	LobbyConfig.allowed_characters = selected_characters
-	_show_status("Lobby settings saved. The next stage will start the ENet host and open the lobby room.")
+	get_tree().change_scene_to_file("res://Scenes/LobbyRoom/lobby_room.tscn")
 
 
 func _show_status(message: String) -> void:
