@@ -1,0 +1,214 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Lobby/host_setup.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Gladiator/face gladiator.png" id="2_gladiator"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/King/Face King.png" id="3_king"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/Space/face space.png" id="4_space"]
+[ext_resource type="Texture2D" path="res://Assets/Characters/KingGold/face king gold.png" id="5_king_gold"]
+
+[node name="HostSetup" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.05, 0.105, 1)
+mouse_filter = 2
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_left = 0.06
+anchor_top = 0.06
+anchor_right = 0.94
+anchor_bottom = 0.94
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="VBoxContainer" parent="MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="MainLayout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "CREATE YOUR LOBBY"
+
+[node name="Subtitle" type="Label" parent="MainLayout/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.72, 0.82, 1)
+theme_override_font_sizes/font_size = 15
+text = "Configure your room and choose which characters players can use."
+
+[node name="ContentPanel" type="PanelContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentMargin" type="MarginContainer" parent="MainLayout/ContentPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
+
+[node name="Content" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="NameSection" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="MainLayout/ContentPanel/ContentMargin/Content/NameSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "LOBBY NAME"
+
+[node name="LobbyNameInput" type="LineEdit" parent="MainLayout/ContentPanel/ContentMargin/Content/NameSection"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+placeholder_text = "Enter a name for your lobby"
+max_length = 32
+
+[node name="CharactersSection" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CharactersTitle" type="Label" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "AVAILABLE CHARACTERS"
+
+[node name="CharactersHint" type="Label" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.66, 0.76, 1)
+text = "Select the characters that players are allowed to choose."
+
+[node name="CharacterGrid" type="GridContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection"]
+layout_mode = 2
+columns = 4
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+
+[node name="GladiatorCard" type="PanelContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid"]
+custom_minimum_size = Vector2(170, 190)
+layout_mode = 2
+
+[node name="CardContent" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/GladiatorCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/GladiatorCard/CardContent"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("2_gladiator")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterToggle" type="CheckButton" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/GladiatorCard/CardContent"]
+layout_mode = 2
+button_pressed = true
+text = "Gladiator"
+
+[node name="KingCard" type="PanelContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid"]
+custom_minimum_size = Vector2(170, 190)
+layout_mode = 2
+
+[node name="CardContent" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingCard/CardContent"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("3_king")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterToggle" type="CheckButton" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingCard/CardContent"]
+layout_mode = 2
+button_pressed = true
+text = "King"
+
+[node name="SpaceCard" type="PanelContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid"]
+custom_minimum_size = Vector2(170, 190)
+layout_mode = 2
+
+[node name="CardContent" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/SpaceCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/SpaceCard/CardContent"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("4_space")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterToggle" type="CheckButton" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/SpaceCard/CardContent"]
+layout_mode = 2
+button_pressed = true
+text = "Space"
+
+[node name="KingGoldCard" type="PanelContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid"]
+custom_minimum_size = Vector2(170, 190)
+layout_mode = 2
+
+[node name="CardContent" type="VBoxContainer" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingGoldCard"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Portrait" type="TextureRect" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingGoldCard/CardContent"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("5_king_gold")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterToggle" type="CheckButton" parent="MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingGoldCard/CardContent"]
+layout_mode = 2
+button_pressed = true
+text = "King Gold"
+
+[node name="StatusLabel" type="Label" parent="MainLayout"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.3, 1)
+text = ""
+
+[node name="Footer" type="HBoxContainer" parent="MainLayout"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="MainLayout/Footer"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+text = "BACK"
+
+[node name="CreateButton" type="Button" parent="MainLayout/Footer"]
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.85, 0.92, 1)
+text = "CREATE LOBBY"
+
+[connection signal="pressed" from="MainLayout/Footer/BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="MainLayout/Footer/CreateButton" to="." method="_on_create_lobby_pressed"]
