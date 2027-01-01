@@ -6,6 +6,8 @@ signal connection_succeeded
 signal connection_failed
 signal lobby_info_received
 signal lobby_roster_changed
+signal lobby_selection_changed
+signal game_starting
 
 const DEFAULT_PORT := 2456
 const DISCOVERY_PORT := 2457
@@ -16,6 +18,8 @@ const DISCOVERY_MAGIC := "MULTIGODOT_LOBBY_V1"
 var peer: ENetMultiplayerPeer
 var is_host := false
 var session_active := false
+var selected_characters_by_peer: Dictionary = {}
+var _game_start_received := false
 var _advertise_timer: Timer
 var _discovery_socket := PacketPeerUDP.new()
 var _browser_active := false
@@ -43,6 +47,10 @@ func create_host(port: int = DEFAULT_PORT) -> Error:
 	multiplayer.multiplayer_peer = peer
 	session_active = true
 	is_host = true
+	_game_start_received = false
+	selected_characters_by_peer.clear()
+	if not LobbyConfig.allowed_characters.is_empty():
+		selected_characters_by_peer[1] = LobbyConfig.allowed_characters[0]
 	_advertise_timer.start()
 	_broadcast_lobby()
 	player_list_changed.emit()
@@ -61,6 +69,7 @@ func join_host(address: String, port: int = DEFAULT_PORT) -> Error:
 	multiplayer.multiplayer_peer = peer
 	session_active = true
 	is_host = false
+	_game_start_received = false
 	_connection_pending = true
 	return OK
 
@@ -118,6 +127,69 @@ func get_local_lobby_slot() -> int:
 	var index := _lobby_peer_ids.find(local_id)
 	return index + 1 if index >= 0 else 1
 
+func set_local_character_selection(character_name: String) -> void:
+	if not session_active or not LobbyConfig.allowed_characters.has(character_name):
+		return
+	if is_host:
+		selected_characters_by_peer[1] = character_name
+		_broadcast_character_selections()
+	else:
+		rpc_id(1, "request_character_selection", character_name)
+
+func _broadcast_character_selections() -> void:
+	if not is_host:
+		return
+	rpc("receive_character_selections", selected_characters_by_peer)
+	lobby_selection_changed.emit()
+
+func request_game_start() -> void:
+	if not is_host or not session_active or _game_start_received:
+		return
+	for peer_id in get_connected_peer_ids():
+		if not selected_characters_by_peer.has(peer_id):
+			selected_characters_by_peer[peer_id] = _default_character()
+	_game_start_received = true
+	rpc("begin_game", selected_characters_by_peer)
+
+func _default_character() -> String:
+	return LobbyConfig.allowed_characters[0] if not LobbyConfig.allowed_characters.is_empty() else ""
+
+func get_game_roster() -> Array[Dictionary]:
+	var roster: Array[Dictionary] = []
+	if not session_active:
+		return roster
+	var all_ids: Array[int] = [1]
+	all_ids.append_array(get_connected_peer_ids())
+	for peer_id in all_ids:
+		roster.append({"peer_id": peer_id, "character": str(selected_characters_by_peer.get(peer_id, _default_character()))})
+	return roster
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_character_selection(character_name: String) -> void:
+	if not is_host:
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id <= 1 or not LobbyConfig.allowed_characters.has(character_name):
+		return
+	selected_characters_by_peer[sender_id] = character_name
+	_broadcast_character_selections()
+
+@rpc("authority", "call_remote", "reliable")
+func receive_character_selections(selections: Dictionary) -> void:
+	selected_characters_by_peer = selections.duplicate(true)
+	lobby_selection_changed.emit()
+
+@rpc("authority", "call_local", "reliable")
+func begin_game(selections: Dictionary) -> void:
+	if _game_start_received and not is_host:
+		return
+	_game_start_received = true
+	selected_characters_by_peer = selections.duplicate(true)
+	game_starting.emit()
+	var result := get_tree().change_scene_to_file("res://Scenes/Game/game.tscn")
+	if result != OK:
+		push_error("Could not load game scene. Error: %d" % result)
+
 func _broadcast_lobby_roster() -> void:
 	if not is_host or not session_active:
 		return
@@ -145,6 +217,8 @@ func close_session() -> void:
 	session_active = false
 	_connection_pending = false
 	_lobby_peer_ids.clear()
+	selected_characters_by_peer.clear()
+	_game_start_received = false
 	player_list_changed.emit()
 
 func _broadcast_lobby() -> void:
@@ -169,8 +243,10 @@ func _broadcast_lobby() -> void:
 func _on_peer_connected(peer_id: int) -> void:
 	player_list_changed.emit()
 	if is_host:
+		selected_characters_by_peer[peer_id] = _default_character()
 		_send_lobby_info.call_deferred(peer_id)
 		_broadcast_lobby_roster.call_deferred()
+		_broadcast_character_selections.call_deferred()
 
 func _send_lobby_info(peer_id: int) -> void:
 	rpc_id(peer_id, "receive_lobby_info", LobbyConfig.lobby_name, LobbyConfig.allowed_characters)
@@ -186,7 +262,9 @@ func receive_lobby_info(lobby_name: String, allowed_characters: Array) -> void:
 func _on_peer_disconnected(_peer_id: int) -> void:
 	player_list_changed.emit()
 	if is_host:
+		selected_characters_by_peer.erase(_peer_id)
 		_broadcast_lobby_roster.call_deferred()
+		_broadcast_character_selections.call_deferred()
 
 func _on_connected_to_server() -> void:
 	_connection_pending = false
