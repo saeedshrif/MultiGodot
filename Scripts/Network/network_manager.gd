@@ -5,6 +5,7 @@ signal player_list_changed
 signal connection_succeeded
 signal connection_failed
 signal lobby_info_received
+signal lobby_roster_changed
 
 const DEFAULT_PORT := 2456
 const DISCOVERY_PORT := 2457
@@ -19,6 +20,7 @@ var _advertise_timer: Timer
 var _discovery_socket := PacketPeerUDP.new()
 var _browser_active := false
 var _connection_pending := false
+var _lobby_peer_ids: Array[int] = []
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -98,12 +100,37 @@ func get_player_count() -> int:
 	return multiplayer.get_peers().size() + 1
 
 func get_connected_peer_ids() -> Array[int]:
-	var ids: Array[int] = []
-	if multiplayer.multiplayer_peer != null:
-		for peer_id in multiplayer.get_peers():
-			ids.append(int(peer_id))
-	ids.sort()
-	return ids
+	if is_host:
+		var ids: Array[int] = []
+		if multiplayer.multiplayer_peer != null:
+			for peer_id in multiplayer.get_peers():
+				ids.append(int(peer_id))
+		ids.sort()
+		return ids
+	return _lobby_peer_ids.duplicate()
+
+func get_local_lobby_slot() -> int:
+	if is_host:
+		return 0
+	var local_id := multiplayer.get_unique_id()
+	var index := _lobby_peer_ids.find(local_id)
+	return index + 1 if index >= 0 else 1
+
+func _broadcast_lobby_roster() -> void:
+	if not is_host or not session_active:
+		return
+	var ids := get_connected_peer_ids()
+	_lobby_peer_ids = ids
+	rpc("receive_lobby_roster", ids)
+	lobby_roster_changed.emit()
+
+@rpc("authority", "call_remote", "reliable")
+func receive_lobby_roster(peer_ids: Array) -> void:
+	_lobby_peer_ids.clear()
+	for peer_id in peer_ids:
+		_lobby_peer_ids.append(int(peer_id))
+	_lobby_peer_ids.sort()
+	lobby_roster_changed.emit()
 
 func close_session() -> void:
 	_advertise_timer.stop()
@@ -115,6 +142,7 @@ func close_session() -> void:
 	is_host = false
 	session_active = false
 	_connection_pending = false
+	_lobby_peer_ids.clear()
 	player_list_changed.emit()
 
 func _broadcast_lobby() -> void:
@@ -140,6 +168,7 @@ func _on_peer_connected(peer_id: int) -> void:
 	player_list_changed.emit()
 	if is_host:
 		_send_lobby_info.call_deferred(peer_id)
+		_broadcast_lobby_roster.call_deferred()
 
 func _send_lobby_info(peer_id: int) -> void:
 	rpc_id(peer_id, "receive_lobby_info", LobbyConfig.lobby_name, LobbyConfig.allowed_characters)
@@ -154,6 +183,8 @@ func receive_lobby_info(lobby_name: String, allowed_characters: Array) -> void:
 
 func _on_peer_disconnected(_peer_id: int) -> void:
 	player_list_changed.emit()
+	if is_host:
+		_broadcast_lobby_roster.call_deferred()
 
 func _on_connected_to_server() -> void:
 	_connection_pending = false
