@@ -250,6 +250,8 @@ func _on_peer_connected(peer_id: int) -> void:
 
 func _send_lobby_info(peer_id: int) -> void:
 	rpc_id(peer_id, "receive_lobby_info", LobbyConfig.lobby_name, LobbyConfig.allowed_characters)
+	rpc_id(peer_id, "receive_lobby_roster", get_connected_peer_ids())
+	rpc_id(peer_id, "receive_character_selections", selected_characters_by_peer)
 
 @rpc("authority", "call_remote", "reliable")
 func receive_lobby_info(lobby_name: String, allowed_characters: Array) -> void:
