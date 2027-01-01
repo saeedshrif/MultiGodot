@@ -1,5 +1,5 @@
 extends Node
-## ENet sessions plus UDP LAN lobby announcements.
+## ENet sessions, LAN discovery and authoritative player movement.
 
 signal player_list_changed
 signal connection_succeeded
@@ -8,6 +8,7 @@ signal lobby_info_received
 signal lobby_roster_changed
 signal lobby_selection_changed
 signal game_starting
+signal world_state_received(world_state: Dictionary)
 
 const DEFAULT_PORT := 2456
 const DISCOVERY_PORT := 2457
@@ -25,6 +26,7 @@ var _discovery_socket := PacketPeerUDP.new()
 var _browser_active := false
 var _connection_pending := false
 var _lobby_peer_ids: Array[int] = []
+var _player_inputs: Dictionary = {}
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -49,6 +51,7 @@ func create_host(port: int = DEFAULT_PORT) -> Error:
 	is_host = true
 	_game_start_received = false
 	selected_characters_by_peer.clear()
+	_player_inputs.clear()
 	if not LobbyConfig.allowed_characters.is_empty():
 		selected_characters_by_peer[1] = LobbyConfig.allowed_characters[0]
 	_advertise_timer.start()
@@ -164,6 +167,36 @@ func get_game_roster() -> Array[Dictionary]:
 		roster.append({"peer_id": peer_id, "character": str(selected_characters_by_peer.get(peer_id, _default_character()))})
 	return roster
 
+# Clients send input to the host. The host alone simulates player movement.
+func send_player_input(input_vector: Vector2) -> void:
+	if not session_active:
+		return
+	var safe_input := input_vector.limit_length(1.0)
+	if is_host:
+		_player_inputs[1] = safe_input
+	else:
+		rpc_id(1, "submit_player_input", safe_input)
+
+func get_remote_player_input(peer_id: int) -> Vector2:
+	return _player_inputs.get(peer_id, Vector2.ZERO)
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func submit_player_input(input_vector: Vector2) -> void:
+	if not is_host or not session_active:
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	if sender_id <= 1 or not multiplayer.get_peers().has(sender_id):
+		return
+	_player_inputs[sender_id] = input_vector.limit_length(1.0)
+
+func broadcast_world_state(world_state: Dictionary) -> void:
+	if is_host and session_active:
+		rpc("receive_world_state", world_state)
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func receive_world_state(world_state: Dictionary) -> void:
+	world_state_received.emit(world_state)
+
 @rpc("any_peer", "call_remote", "reliable")
 func request_character_selection(character_name: String) -> void:
 	if not is_host:
@@ -218,6 +251,7 @@ func close_session() -> void:
 	_connection_pending = false
 	_lobby_peer_ids.clear()
 	selected_characters_by_peer.clear()
+	_player_inputs.clear()
 	_game_start_received = false
 	player_list_changed.emit()
 
@@ -244,6 +278,7 @@ func _on_peer_connected(peer_id: int) -> void:
 	player_list_changed.emit()
 	if is_host:
 		selected_characters_by_peer[peer_id] = _default_character()
+		_player_inputs[peer_id] = Vector2.ZERO
 		_send_lobby_info.call_deferred(peer_id)
 		_broadcast_lobby_roster.call_deferred()
 		_broadcast_character_selections.call_deferred()
@@ -261,10 +296,11 @@ func receive_lobby_info(lobby_name: String, allowed_characters: Array) -> void:
 		LobbyConfig.allowed_characters.append(str(character))
 	lobby_info_received.emit()
 
-func _on_peer_disconnected(_peer_id: int) -> void:
+func _on_peer_disconnected(peer_id: int) -> void:
 	player_list_changed.emit()
 	if is_host:
-		selected_characters_by_peer.erase(_peer_id)
+		selected_characters_by_peer.erase(peer_id)
+		_player_inputs.erase(peer_id)
 		_broadcast_lobby_roster.call_deferred()
 		_broadcast_character_selections.call_deferred()
 
