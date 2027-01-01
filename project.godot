@@ -9,6 +9,10 @@ config/name="MultiGodot"
 run/main_scene="uid://bm74xo6u0k7sj"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+LobbyConfig="*res://Scripts/Lobby/lobby_config.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"
