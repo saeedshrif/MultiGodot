@@ -1,5 +1,11 @@
-Button
+TextureRect
 TextureButton
+Label
+Button
+Control
+VBoxContainer
+CenterContainer
+ColorRect
 HBoxContainer
 CollisionShape2D
 Sprite2D

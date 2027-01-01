@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkqd6hoaehcey"
-path="res://.godot/imported/Space Chacter.png-1c60efb424567d23d5c9820aa3e3209b.ctex"
+path="res://.godot/imported/Space Chacter.png-75bfc0e8d680ee73bb1804d58e0adb59.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Space Chacter.png"
-dest_files=["res://.godot/imported/Space Chacter.png-1c60efb424567d23d5c9820aa3e3209b.ctex"]
+source_file="res://Assets/Characters/Space/Space Chacter.png"
+dest_files=["res://.godot/imported/Space Chacter.png-75bfc0e8d680ee73bb1804d58e0adb59.ctex"]
 
 [params]
 

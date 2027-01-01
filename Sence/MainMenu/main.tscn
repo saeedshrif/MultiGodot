@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://bm74xo6u0k7sj"]
+
+[node name="Main" type="Control" unique_id=1294695079]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="." unique_id=1752557816]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043137256, 0.0627451, 0.1254902, 1)
+
+[node name="MenuCenter" type="CenterContainer" parent="." unique_id=1487432331]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuLayout" type="VBoxContainer" parent="MenuCenter" unique_id=1754920594]
+custom_minimum_size = Vector2(420, 500)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="MenuCenter/MenuLayout" unique_id=1570921157]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "MULTIGODOT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameSubtitle" type="Label" parent="MenuCenter/MenuLayout" unique_id=1496823075]
+layout_mode = 2
+text = "MULTIPLAYER ARENA"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="MenuCenter/MenuLayout" unique_id=1374714587]
+layout_mode = 2
+
+[node name="BHostButtonutton" type="Button" parent="MenuCenter/MenuLayout" unique_id=2085661716]
+custom_minimum_size = Vector2(420, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(6.160736e-06, 0.68175083, 0.778828, 1)
+theme_override_font_sizes/font_size = 30
+text = "CREATE LOBBY"
+
+[node name="JoinButton" type="Button" parent="MenuCenter/MenuLayout" unique_id=1062974681]
+custom_minimum_size = Vector2(420, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8106402, 0.47519863, 0, 1)
+theme_override_font_sizes/font_size = 30
+text = "JOIN LOBBY"
+
+[node name="ExitButton" type="Button" parent="MenuCenter/MenuLayout" unique_id=607902026]
+custom_minimum_size = Vector2(420, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8388384, 0.11102096, 2.8878452e-07, 1)
+theme_override_font_sizes/font_size = 30
+text = "EXIT GAME"
+
+[node name="VersionLabel" type="Label" parent="MenuCenter/MenuLayout" unique_id=1278287803]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "MULTIGODOT  |  ALPHA 0.1"
+horizontal_alignment = 1

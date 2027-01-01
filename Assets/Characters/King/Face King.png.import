@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7w1w6wn3gmbd"
-path="res://.godot/imported/Face King.png-5d9c2b9cd40af309a6aba5cd9c050a4e.ctex"
+path="res://.godot/imported/Face King.png-413d2c3e535ff5bdb412e17099faea30.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Face King.png"
-dest_files=["res://.godot/imported/Face King.png-5d9c2b9cd40af309a6aba5cd9c050a4e.ctex"]
+source_file="res://Assets/Characters/King/Face King.png"
+dest_files=["res://.godot/imported/Face King.png-413d2c3e535ff5bdb412e17099faea30.ctex"]
 
 [params]
 
