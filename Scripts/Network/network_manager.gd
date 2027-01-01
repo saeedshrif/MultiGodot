@@ -8,6 +8,7 @@ const MAX_PLAYERS := 8
 
 var peer: ENetMultiplayerPeer
 var is_host := false
+var session_active := false
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func create_host(port: int = DEFAULT_PORT) -> Error:
 
 	peer = new_peer
 	multiplayer.multiplayer_peer = peer
+	session_active = true
 	is_host = true
 	player_list_changed.emit()
 	return OK
@@ -39,12 +41,13 @@ func join_host(address: String, port: int = DEFAULT_PORT) -> Error:
 
 	peer = new_peer
 	multiplayer.multiplayer_peer = peer
+	session_active = true
 	is_host = false
 	return OK
 
 
 func get_player_count() -> int:
-	if multiplayer.multiplayer_peer == null:
+	if not session_active:
 		return 0
 	if multiplayer.is_server():
 		return multiplayer.get_peers().size() + 1
@@ -66,6 +69,7 @@ func close_session() -> void:
 	multiplayer.multiplayer_peer = null
 	peer = null
 	is_host = false
+	session_active = false
 	player_list_changed.emit()
 
 
