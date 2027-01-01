@@ -13,6 +13,7 @@ var _status_label: Label
 var _start_button: Button
 var _count_label: Label
 var _lobby_title_label: Label
+var _character_option: OptionButton
 var _slot_name_labels: Array[Label] = []
 var _slot_status_labels: Array[Label] = []
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	NetworkManager.player_list_changed.connect(_refresh_slots)
 	NetworkManager.lobby_info_received.connect(_on_lobby_info_received)
 	NetworkManager.lobby_roster_changed.connect(_refresh_slots)
+	NetworkManager.lobby_selection_changed.connect(_refresh_slots)
 	_refresh_slots()
 
 
@@ -80,6 +82,19 @@ func _build_interface() -> void:
 	description.add_theme_color_override("font_color", Color("#9aacc2"))
 	description.add_theme_font_size_override("font_size", 14)
 	layout.add_child(description)
+
+	var selection_row := HBoxContainer.new()
+	selection_row.add_theme_constant_override("separation", 10)
+	layout.add_child(selection_row)
+	var selection_label := Label.new()
+	selection_label.text = "YOUR CHARACTER"
+	selection_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	selection_row.add_child(selection_label)
+	_character_option = OptionButton.new()
+	_character_option.custom_minimum_size = Vector2(210, 36)
+	_character_option.item_selected.connect(_on_character_selected)
+	selection_row.add_child(_character_option)
+	_refresh_character_options()
 
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -163,7 +178,30 @@ func _create_player_slot(player_index: int) -> PanelContainer:
 	return card
 
 
+func _refresh_character_options() -> void:
+	if _character_option == null:
+		return
+	_character_option.clear()
+	for character_name in LobbyConfig.allowed_characters:
+		_character_option.add_item(character_name)
+	if _character_option.item_count == 0:
+		_character_option.disabled = true
+		return
+	_character_option.disabled = false
+	var local_id := multiplayer.get_unique_id()
+	var current := str(NetworkManager.selected_characters_by_peer.get(local_id, LobbyConfig.allowed_characters[0]))
+	var index := LobbyConfig.allowed_characters.find(current)
+	if index < 0:
+		index = 0
+	_character_option.select(index)
+	NetworkManager.set_local_character_selection(LobbyConfig.allowed_characters[index])
+
+func _on_character_selected(index: int) -> void:
+	if index >= 0 and index < LobbyConfig.allowed_characters.size():
+		NetworkManager.set_local_character_selection(LobbyConfig.allowed_characters[index])
+
 func _on_lobby_info_received() -> void:
+	_refresh_character_options()
 	if _lobby_title_label != null:
 		_lobby_title_label.text = LobbyConfig.lobby_name if not LobbyConfig.lobby_name.is_empty() else "Unnamed Lobby"
 
@@ -178,12 +216,12 @@ func _refresh_slots() -> void:
 	for slot_index in range(MAX_PLAYERS):
 		if slot_index == 0:
 			_slot_name_labels[slot_index].text = "YOU  •  HOST" if NetworkManager.is_host else "HOST"
-			_slot_status_labels[slot_index].text = "Owner  •  Ready"
+			_slot_status_labels[slot_index].text = str(NetworkManager.selected_characters_by_peer.get(1, "Owner  •  Ready"))
 		elif slot_index - 1 < peer_ids.size():
 			var peer_id: int = peer_ids[slot_index - 1]
 			var is_local_player := not NetworkManager.is_host and slot_index == local_slot
 			_slot_name_labels[slot_index].text = "YOU  •  PLAYER %d" % (slot_index + 1) if is_local_player else "PLAYER %d" % (slot_index + 1)
-			_slot_status_labels[slot_index].text = "Connected" if is_local_player else "Connected  •  ID %d" % peer_id
+			_slot_status_labels[slot_index].text = str(NetworkManager.selected_characters_by_peer.get(peer_id, "Choosing character..."))
 		else:
 			_slot_name_labels[slot_index].text = "PLAYER %d" % (slot_index + 1)
 			_slot_status_labels[slot_index].text = "Waiting for player..."
@@ -206,8 +244,9 @@ func _make_style(fill_color: Color, border_color: Color, corner_radius: int) -> 
 func _on_start_pressed() -> void:
 	if not NetworkManager.is_host:
 		return
-	_status_label.text = "Host confirmed. Gameplay scene integration is the next milestone."
+	_status_label.text = "Starting match for all connected players..."
 	_start_button.disabled = true
+	NetworkManager.request_game_start()
 
 
 func _on_leave_pressed() -> void:
