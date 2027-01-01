@@ -1,58 +1,101 @@
 extends Node
-## ENet host/client entry point. The first networking milestone starts LAN hosts.
+## ENet sessions plus UDP LAN lobby announcements.
 
 signal player_list_changed
+signal connection_succeeded
+signal connection_failed
+signal lobby_info_received
 
 const DEFAULT_PORT := 2456
+const DISCOVERY_PORT := 2457
 const MAX_PLAYERS := 8
+const DISCOVERY_INTERVAL := 1.5
+const DISCOVERY_MAGIC := "MULTIGODOT_LOBBY_V1"
 
 var peer: ENetMultiplayerPeer
 var is_host := false
 var session_active := false
-
+var _advertise_timer: Timer
+var _discovery_socket := PacketPeerUDP.new()
+var _browser_active := false
+var _connection_pending := false
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
-
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	_advertise_timer = Timer.new()
+	_advertise_timer.wait_time = DISCOVERY_INTERVAL
+	_advertise_timer.timeout.connect(_broadcast_lobby)
+	add_child(_advertise_timer)
 
 func create_host(port: int = DEFAULT_PORT) -> Error:
 	close_session()
 	var new_peer := ENetMultiplayerPeer.new()
-	var result: Error = new_peer.create_server(port, MAX_PLAYERS)
+	var result: Error = new_peer.create_server(port, MAX_PLAYERS - 1)
 	if result != OK:
 		return result
-
 	peer = new_peer
 	multiplayer.multiplayer_peer = peer
 	session_active = true
 	is_host = true
+	_advertise_timer.start()
+	_broadcast_lobby()
 	player_list_changed.emit()
 	return OK
 
-
 func join_host(address: String, port: int = DEFAULT_PORT) -> Error:
 	close_session()
+	var clean_address := address.strip_edges()
+	if clean_address.is_empty():
+		return ERR_INVALID_PARAMETER
 	var new_peer := ENetMultiplayerPeer.new()
-	var result: Error = new_peer.create_client(address.strip_edges(), port)
+	var result: Error = new_peer.create_client(clean_address, port)
 	if result != OK:
 		return result
-
 	peer = new_peer
 	multiplayer.multiplayer_peer = peer
 	session_active = true
 	is_host = false
+	_connection_pending = true
 	return OK
 
+func start_lobby_browser() -> Error:
+	stop_lobby_browser()
+	var result := _discovery_socket.bind(DISCOVERY_PORT, "*")
+	if result != OK:
+		return result
+	_browser_active = true
+	_discovery_socket.set_broadcast_enabled(true)
+	return OK
+
+func stop_lobby_browser() -> void:
+	if _browser_active:
+		_discovery_socket.close()
+	_browser_active = false
+
+func poll_lobbies() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if not _browser_active:
+		return found
+	while _discovery_socket.get_available_packet_count() > 0:
+		var packet := _discovery_socket.get_packet()
+		var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
+		if not parsed is Dictionary:
+			continue
+		if parsed.get("magic", "") != DISCOVERY_MAGIC:
+			continue
+		var lobby: Dictionary = parsed
+		lobby["address"] = _discovery_socket.get_packet_ip()
+		found.append(lobby)
+	return found
 
 func get_player_count() -> int:
 	if not session_active:
 		return 0
-	if multiplayer.is_server():
-		return multiplayer.get_peers().size() + 1
 	return multiplayer.get_peers().size() + 1
-
 
 func get_connected_peer_ids() -> Array[int]:
 	var ids: Array[int] = []
@@ -62,24 +105,63 @@ func get_connected_peer_ids() -> Array[int]:
 	ids.sort()
 	return ids
 
-
 func close_session() -> void:
+	_advertise_timer.stop()
+	stop_lobby_browser()
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
 	peer = null
 	is_host = false
 	session_active = false
+	_connection_pending = false
 	player_list_changed.emit()
 
+func _broadcast_lobby() -> void:
+	if not is_host or not session_active:
+		return
+	var packet := {
+		"magic": DISCOVERY_MAGIC,
+		"name": LobbyConfig.lobby_name,
+		"players": get_player_count(),
+		"capacity": MAX_PLAYERS,
+		"port": DEFAULT_PORT,
+		"characters": LobbyConfig.allowed_characters
+	}
+	var sender := PacketPeerUDP.new()
+	sender.set_broadcast_enabled(true)
+	if sender.set_dest_address("255.255.255.255", DISCOVERY_PORT) == OK:
+		sender.put_packet(JSON.stringify(packet).to_utf8_buffer())
+	sender.close()
 
-func _on_peer_connected(_peer_id: int) -> void:
+func _on_peer_connected(peer_id: int) -> void:
 	player_list_changed.emit()
+	if is_host:
+		_send_lobby_info.call_deferred(peer_id)
 
+func _send_lobby_info(peer_id: int) -> void:
+	rpc_id(peer_id, "receive_lobby_info", LobbyConfig.lobby_name, LobbyConfig.allowed_characters)
+
+@rpc("authority", "call_remote", "reliable")
+func receive_lobby_info(lobby_name: String, allowed_characters: Array) -> void:
+	LobbyConfig.lobby_name = lobby_name
+	LobbyConfig.allowed_characters.clear()
+	for character in allowed_characters:
+		LobbyConfig.allowed_characters.append(str(character))
+	lobby_info_received.emit()
 
 func _on_peer_disconnected(_peer_id: int) -> void:
 	player_list_changed.emit()
 
+func _on_connected_to_server() -> void:
+	_connection_pending = false
+	connection_succeeded.emit()
+
+func _on_connection_failed() -> void:
+	_connection_pending = false
+	close_session()
+	connection_failed.emit()
 
 func _on_server_disconnected() -> void:
 	close_session()
+	connection_failed.emit()
