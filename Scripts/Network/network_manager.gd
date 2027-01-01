@@ -97,7 +97,9 @@ func poll_lobbies() -> Array[Dictionary]:
 func get_player_count() -> int:
 	if not session_active:
 		return 0
-	return multiplayer.get_peers().size() + 1
+	if is_host:
+		return multiplayer.get_peers().size() + 1
+	return _lobby_peer_ids.size() + 1
 
 func get_connected_peer_ids() -> Array[int]:
 	if is_host:
