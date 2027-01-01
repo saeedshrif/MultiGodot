@@ -2,10 +2,10 @@ extends Control
 ## Host lobby setup screen. Stores the host's choices locally for the next stage.
 
 @onready var lobby_name_input: LineEdit = $MainLayout/ContentPanel/ContentMargin/Content/NameSection/LobbyNameInput
-@onready var gladiator_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/GladiatorCard/CharacterToggle
-@onready var king_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingCard/CharacterToggle
-@onready var space_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/SpaceCard/CharacterToggle
-@onready var king_gold_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingGoldCard/CharacterToggle
+@onready var gladiator_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/GladiatorCard/CardContent/CharacterToggle
+@onready var king_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingCard/CardContent/CharacterToggle
+@onready var space_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/SpaceCard/CardContent/CharacterToggle
+@onready var king_gold_toggle: CheckButton = $MainLayout/ContentPanel/ContentMargin/Content/CharactersSection/CharacterGrid/KingGoldCard/CardContent/CharacterToggle
 @onready var status_label: Label = $MainLayout/StatusLabel
 
 
