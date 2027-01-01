@@ -41,6 +41,10 @@ func _on_create_lobby_pressed() -> void:
 
 	LobbyConfig.lobby_name = lobby_name
 	LobbyConfig.allowed_characters = selected_characters
+	var network_result: Error = NetworkManager.create_host()
+	if network_result != OK:
+		_show_status("Could not start the LAN host (error %d). Try another port or check your firewall." % network_result)
+		return
 	get_tree().change_scene_to_file("res://Scenes/LobbyRoom/lobby_room.tscn")
 
 
