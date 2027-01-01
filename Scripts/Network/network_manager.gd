@@ -129,6 +129,8 @@ func _broadcast_lobby() -> void:
 		"characters": LobbyConfig.allowed_characters
 	}
 	var sender := PacketPeerUDP.new()
+	if sender.bind(0) != OK:
+		return
 	sender.set_broadcast_enabled(true)
 	if sender.set_dest_address("255.255.255.255", DISCOVERY_PORT) == OK:
 		sender.put_packet(JSON.stringify(packet).to_utf8_buffer())
