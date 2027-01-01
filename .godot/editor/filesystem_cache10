@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1798814293
+::res://::1798815457
 ::res://Assets/::1798814275
 ::res://Assets/Characters/::1798812734
 ::res://Assets/Characters/Gladiator/::1798812739
@@ -15,25 +15,17 @@ kinggold.png::CompressedTexture2D::3515271031975048043::1798812734::1798812739::
 face space.png::CompressedTexture2D::4538149329761579408::1798812734::1798812739::1::::<><><>0<>0<>7d11aa48b93e278c64a6be756b5dcff5<>res://.godot/imported/face space.png-a4b63f54603ff9c5c1ed1ac7099abb79.ctex::
 Space Chacter.png::CompressedTexture2D::7894418431410270368::1798812734::1798812739::1::::<><><>0<>0<>27e60b7f1d9e40e32bca84ff532ddda6<>res://.godot/imported/Space Chacter.png-75bfc0e8d680ee73bb1804d58e0adb59.ctex::
 ::res://Assets/UI/::1798812222
-::res://photo/::1798814946
-create_lobby_420x60.webp::CompressedTexture2D::1438287474426080964::1798814269::1798814293::1::::<><><>0<>0<>5f331fbd52b414d97b4c6113727f2994<>res://.godot/imported/create_lobby_420x60.webp-bbd4c19d8505b19e154d5db6e839c8cf.ctex::
-create_lobby_hover_420x60 (1).webp::CompressedTexture2D::3725928740953257579::1798814553::1798814554::1::::<><><>0<>0<>734ebcf8d1ffc31de4c1b0afd351a304<>res://.godot/imported/create_lobby_hover_420x60 (1).webp-a4c612fb44b9ef26ce35d648c77607ae.ctex::
-exit_game_420x60.webp::CompressedTexture2D::8289836639135736504::1798814825::1798814826::1::::<><><>0<>0<>786730f88221d5d7d5dd950de1af9949<>res://.godot/imported/exit_game_420x60.webp-138ff995e566ebf762b9885f458c6e8b.ctex::
-exit_game_hover_420x60.webp::CompressedTexture2D::4679374626972560995::1798814825::1798814826::1::::<><><>0<>0<>b798ae27006d4b0bfaf20e0a766452d3<>res://.godot/imported/exit_game_hover_420x60.webp-6f7866bf4f0d3779e97eb7db52c67d93.ctex::
-game_background_1152x648.webp::CompressedTexture2D::5448044995810852867::1798814946::1798814947::1::::<><><>0<>0<>c779db15a65c9275f83b14bc651f1c25<>res://.godot/imported/game_background_1152x648.webp-1a474fab21ee0b5596a4bf83779e092a.ctex::
-join_lobby_420x60.webp::CompressedTexture2D::793791156699727233::1798814665::1798814666::1::::<><><>0<>0<>840037b6ce818261a375a07d91b245aa<>res://.godot/imported/join_lobby_420x60.webp-3577fa7b32af8b9deaec1427ce2c75e9.ctex::
-join_lobby_hover_420x60.webp::CompressedTexture2D::1819914397411316007::1798814665::1798814666::1::::<><><>0<>0<>1c96acd9aedbceef2030fefa69ded82d<>res://.godot/imported/join_lobby_hover_420x60.webp-fe22a27f31c2c111096f419c983f0fd8.ctex::
 ::res://Scenes/::1798812222
 ::res://Scenes/CharacterSelection/::1798812222
 ::res://Scenes/Game/::1798812222
 ::res://Scenes/LobbyBrowser/::1798812222
 ::res://Scenes/LobbyRoom/::1798812222
 ::res://Scenes/MainMenu/::1798812222
+main.tscn::PackedScene::3296549545687829005::1798815265::0::1::::<><><>0<>0<><>::
 ::res://Scripts/::1798812222
 ::res://Scripts/Characters/::1798812222
 ::res://Scripts/Lobby/::1798812222
 ::res://Scripts/Network/::1798812222
 ::res://Scripts/UI/::1798812222
 ::res://Sence/::1798812862
-::res://Sence/MainMenu/::1798814851
-main.tscn::PackedScene::3296549545687829005::1798814851::0::1::::<><><>0<>0<><>::uid://uqynctbhn3xo::::res://photo/create_lobby_420x60.webp<>uid://btc4rckswvdtr::::res://photo/create_lobby_hover_420x60 (1).webp<>uid://lkrvh1q2ik0x::::res://photo/join_lobby_420x60.webp<>uid://06tyvhiaxbql::::res://photo/join_lobby_hover_420x60.webp<>uid://dqdwnsoij1lqm::::res://photo/exit_game_420x60.webp<>uid://b7wyu7uumoycp::::res://photo/exit_game_hover_420x60.webp
+::res://Sence/MainMenu/::1798815265
